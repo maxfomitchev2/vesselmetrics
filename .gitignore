@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Scans and the reports saved beside them
+*.stl
+*-report.pdf
+
+# Windows, macOS, editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/

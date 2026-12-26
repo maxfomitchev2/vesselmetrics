@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article it implements."
+title: "Vesselmetrics"
+abstract: "Measures the circularity and concentricity of vessels from STL scans and compares them with reference groups."
+type: software
+authors:
+  - family-names: "Fomitchev-Zamilov"
+    given-names: "Max"
+version: "1.0.0"
+license: MIT
+preferred-citation:
+  type: article
+  title: "A metrological method for manufacturing quality assessment and classification of ancient Egyptian stone vessels"
+  authors:
+    - family-names: "Fomitchev-Zamilov"
+      given-names: "Max"
+  journal: "npj Heritage Science"
+  volume: 13
+  issue: 1
+  start: 659
+  year: 2025
+  month: 12
+  doi: "10.1038/s40494-025-02196-7"
