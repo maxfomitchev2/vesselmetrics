@@ -2,7 +2,7 @@
 import numpy as np
 from .quality import analyze_surface, axis_angle
 from .walls import split_surfaces, drop_attachments, wall_map, handle_cutouts, widen_cutouts
-from .classify import affinity
+from .classify import match
 
 MM_PER_UNIT = {"mm": 1.0, "inch": 25.4}
 SLICES = 100
@@ -69,14 +69,11 @@ def analyze_vessel(outer=None, inner=None, whole=None, units="mm", rules="matlab
     if not surfaces:
         raise ValueError(" ".join(notes) or "No measurable surface found")
 
-    # The groups are compared on the numbers as reported, to a tenth of a micrometre.
+    # The groups are compared on the numbers as reported: to a tenth of a micrometre, and of a millimetre of radius.
     def numbers(name):
-        return (round(surfaces[name].omega, 1), round(surfaces[name].delta, 1)) if name in surfaces else None
+        wall = surfaces.get(name)
+        return wall and (round(wall.omega, 1), round(wall.delta, 1), round(wall.size, 1))
 
-    classification = dict(both=affinity(numbers("exterior"), numbers("interior")))
-    if "exterior" in surfaces:
-        classification["exterior"] = affinity(numbers("exterior"), None)
-    if "interior" in surfaces:
-        classification["interior"] = affinity(None, numbers("interior"))
+    classification = match(numbers("exterior"), numbers("interior"))
     axes = axis_angle(surfaces["exterior"].mesh, surfaces["interior"].mesh) if len(surfaces) == 2 else None
     return dict(surfaces=surfaces, classification=classification, axes=axes, notes=notes, rules=rules)

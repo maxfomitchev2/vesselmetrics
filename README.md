@@ -4,7 +4,7 @@ Measures how round a scanned vessel is. Give it an STL scan: it prints the numbe
 
 ## Run
 
-On Windows, double-click `Vesselmetrics.cmd` and choose the scan, or drop an STL file on it. From a command line:
+On Windows, double-click `Vesselmetrics.cmd` and choose the scan, or drop an STL file on it. A shortcut to that file can carry the icon of the program, `vesselmetrics/icon.ico`, when the icon is on a local disk: Windows does not show a shortcut icon kept on a network drive. From a command line:
 
     pip install -r requirements.txt
     python -m vesselmetrics                          choose the scan in a window
@@ -22,7 +22,9 @@ The wall is tilted until it is most regular and cut into 100 level slices. A cir
 - **Concentricity**: how far the centre of a slice lies from the mean centre, averaged over the slices.
 - **Quality**: circularity plus concentricity. All three are in micrometres, and lower is better.
 - **Angle between the axes** of the outer and the inner wall.
-- **Reference groups**: how well the vessel fits the machined, modern handmade and predynastic vessels of the paper. Machined against the rest is reliable. Predynastic against handmade is indicative only.
+- **Reference groups**: how well the vessel fits the machined, modern handmade and predynastic vessels of the catalog, at its own size. A lathe errs by about the same amount on any piece, while hand work errs more on a larger one, so each group is scaled to the radius of the vessel before the comparison. Machined against the rest is reliable. Predynastic against handmade is indicative only.
+
+The numbers follow the paper. The comparison with the groups has allowed for size since version 1.1, and its groups are the catalog vessels as measured by this program, so the shares differ from those printed in the paper.
 
 The default rules reproduce the original MATLAB reports. `--rules paper` follows the Methods text of the paper, which differs in two details explained at the top of `vesselmetrics/quality.py`.
 
@@ -45,10 +47,11 @@ Handles are cut out of the outer wall before the analysis. A tight cut leaves th
 | `slices.py` | cuts a wall into level slices and fits a circle to each |
 | `quality.py` | circularity, concentricity and quality of a wall; the angle between two axes |
 | `walls.py` | separates the walls of a whole scan, drops handles, maps the wall, widens handle cut-outs |
-| `classify.py`, `classes.json` | the reference groups of the paper |
+| `classify.py`, `classes.json` | the reference groups, and how a vessel of a given size compares with them |
 | `analysis.py` | everything about one vessel |
 | `report.py` | the figures and the PDF |
 | `__main__.py` | the program you run |
+| `icon.ico`, `icon.png` | its icon |
 
 Tests: `pip install pytest`, then `python -m pytest tests`.
 

@@ -1,12 +1,15 @@
 """Checks on walls made by formula, where the right answer is known."""
+import os
 import struct
 import numpy as np
 import pytest
-from vesselmetrics import load_stl, evaluate, analyze_surface, analyze_vessel
+import matplotlib
+matplotlib.use("Agg")                                                          # figures are drawn without a screen
+from vesselmetrics import load_stl, evaluate, analyze_surface, analyze_vessel, report
 from vesselmetrics.slices import rotation, _fit_circle
 from vesselmetrics.walls import split_surfaces, handle_cutouts, widen_cutouts
-from vesselmetrics.classify import affinity
-from vesselmetrics.__main__ import main, which_wall
+from vesselmetrics.classify import REF, affinity, at_size
+from vesselmetrics.__main__ import main, which_wall, ICON
 
 
 def wall(radius, height=40., rows=400, columns=360, centre_x=0.):
@@ -103,9 +106,29 @@ def test_whole_vessel_is_split_into_its_walls():
 
 
 def test_reference_groups():
-    assert max(affinity((5, 5), (5, 5))["affinity"].items(), key=lambda item: item[1])[0] == "Machined"
-    assert affinity((5000, 5000), None)["outside"]
-    assert abs(sum(affinity(None, (80, 60))["affinity"].values()) - 1) < 1e-9
+    assert max(affinity((5, 5, 30), (5, 5, 25))["affinity"].items(), key=lambda item: item[1])[0] == "Machined"
+    rough = affinity((5000, 5000, 30), None)                                   # far rougher than any group: not machined
+    assert rough["outside"] and rough["affinity"]["Machined"] < .01
+    assert abs(sum(affinity(None, (80, 60, 20))["affinity"].values()) - 1) < 1e-9
+    for group in REF["classes"].values():                                      # the file agrees with itself
+        assert np.allclose(np.log(at_size(group, REF["radius"], REF["radius"])).mean(0), group["mu"], atol=1e-4)
+
+
+def test_the_same_errors_mean_different_things_at_different_sizes():
+    small = affinity((90, 60, 10), (70, 60, 8))["affinity"]                    # ordinary for hand work on a small jar
+    large = affinity((90, 60, 80), (70, 60, 70))["affinity"]                   # too good for hand work on a large bowl
+    assert small["Machined"] < .2 and large["Machined"] > .8
+
+
+def test_both_walls_are_drawn_in_one_box():
+    vessel = analyze_vessel(round_wall(20.), wall(lambda z, a: 15 + 0 * z, height=20.))      # the inner wall is half as tall
+    outer, inner = [ax for ax in report.summary_page(vessel, "pot", []).axes if ax.name == "3d"]
+    assert outer.get_xlim() == inner.get_xlim() and outer.get_zlim() == inner.get_zlim()
+    assert np.ptp(outer.get_xlim()) > 39 and np.ptp(inner.get_zlim()) > 39
+
+
+def test_the_icon_comes_with_the_program():
+    assert all(os.path.getsize(ICON + kind) > 1000 for kind in (".ico", ".png"))
 
 
 def test_file_names_tell_the_walls():

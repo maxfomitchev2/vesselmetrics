@@ -54,6 +54,11 @@ class SurfaceResult:
         """Quality: mean circularity plus mean concentricity, micrometres."""
         return self.omega + self.delta
 
+    @property
+    def size(self):
+        """Radius of the wall, mm: the median over its slices."""
+        return float(np.median(self.radius))
+
 
 def evaluate(tri, theta=0.0, phi=0.0, n_slices=100, multiplier=3.0, rules="matlab", section=None, keep_slices=True):
     """Tilt the wall by (theta, phi), slice it and measure every slice.

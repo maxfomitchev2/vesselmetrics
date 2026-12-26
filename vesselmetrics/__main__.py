@@ -16,6 +16,8 @@ import numpy as np
 
 # Words in a file name that tell which wall the file holds: (outer, inner).
 WALL_WORDS = [("exterior", "interior"), ("outer", "inner"), ("outside", "inside"), ("ext", "int")]
+# The icon of the program, a jar of rose granite: icon.ico for Windows and icon.png for the rest.
+ICON = os.path.join(os.path.dirname(os.path.abspath(__file__)), "icon")
 
 
 def choose_files():
@@ -60,6 +62,20 @@ def move_window(figure, x, y):
         window.wm_geometry(f"+{x}+{y}")
     elif hasattr(window, "move"):                              # Qt windows
         window.move(x, y)
+
+
+def set_icon(figure):
+    """Put the icon of the program on the window of a figure, in place of that of the plotting library."""
+    window = figure.canvas.manager.window
+    if hasattr(window, "setWindowIcon"):                       # Qt windows
+        from matplotlib.backends.qt_compat import QtGui
+        window.setWindowIcon(QtGui.QIcon(ICON + ".png"))
+    elif hasattr(window, "wm_iconbitmap") and os.name == "nt":      # Tk windows on Windows
+        window.wm_iconbitmap(ICON + ".ico")
+    elif hasattr(window, "wm_iconphoto"):                      # Tk windows elsewhere
+        import tkinter
+        window.icon = tkinter.PhotoImage(master=window, file=ICON + ".png")    # kept on the window, or Tk forgets it
+        window.wm_iconphoto(False, window.icon)
 
 
 def which_wall(path):
@@ -144,6 +160,9 @@ def main(arguments=None):
     if options.no_show:
         import matplotlib
         matplotlib.use("Agg")                                  # draws to files only, so no screen is needed
+    elif os.name == "nt":                                      # the taskbar then shows the icon of the windows, not that of Python
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("vesselmetrics")
     from . import report
     import matplotlib.pyplot as plt
     if not options.no_show:
@@ -157,6 +176,7 @@ def main(arguments=None):
     if not options.no_show:
         for page, corner in zip(pages, corners):
             move_window(page, *corner)
+            set_icon(page)
         plt.show()                                             # returns when the windows are closed
     plt.close("all")
 
