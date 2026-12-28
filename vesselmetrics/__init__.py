@@ -12,4 +12,4 @@ report     the figures and the PDF
 from .mesh import load_stl
 from .quality import evaluate, align, analyze_surface, SurfaceResult
 from .analysis import analyze_vessel
-__version__ = "1.2.0"
+__version__ = "1.2.1"

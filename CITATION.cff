@@ -6,7 +6,7 @@ type: software
 authors:
   - family-names: "Fomitchev-Zamilov"
     given-names: "Max"
-version: "1.2.0"
+version: "1.2.1"
 license: MIT
 preferred-citation:
   type: article

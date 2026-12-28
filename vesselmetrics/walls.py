@@ -145,6 +145,8 @@ def handle_cutouts(z, grid):
 
     A slice crosses the pair when its two widest gaps are each 5 to 80 degrees wide and lie on opposite sides.
     The handles are the longest run of such slices, if it is at least 3 mm tall and at most half the wall.
+    A run that reaches the first or the last slice is a broken rim or base, or an open end: a cut-out has wall
+    above and below it.
     Returns the heights between which the openings lie (band) and, for each opening, the angle of its middle
     and its half width (radians, as in wall_map).
     """
@@ -173,6 +175,9 @@ def handle_cutouts(z, grid):
             runs[-1][1] = last
         else:
             runs.append([first, last])
+    runs = [run for run in runs if run[0] > 0 and run[1] < len(z)]                 # wall above and below
+    if not runs:
+        return None
     first, last = max(runs, key=lambda run: run[1] - run[0])
     height = z[last - 1] - z[first]
     if not 3 <= height <= .5 * np.ptp(z):

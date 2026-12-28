@@ -97,6 +97,19 @@ def test_handle_cutouts_are_found_and_widened():
     assert len(widen_cutouts(outer, as_cut["surfaces"]["exterior"], cutouts, 8)) < len(outer)
 
 
+def test_breaks_at_an_end_of_the_wall_are_no_handles():
+    def handles(*breaks):
+        """The band found on a round wall with two opposite openings between each pair of heights."""
+        tri = round_wall()
+        a, z = angle_of(tri), tri[:, :, 2].mean(1)
+        open_ = [(np.abs(np.sin(a)) < .3) & (z > low) & (z < high) for low, high in breaks]
+        return analyze_vessel(tri[~np.any(open_, axis=0)], margin=0)["surfaces"]["exterior"].handles
+
+    assert handles((33, 41)) is None and handles((-1, 7)) is None              # a broken rim, a broken base
+    assert np.allclose(handles((15, 21), (30, 41)), (15, 21), atol=1)          # handles below a taller break in the rim
+    assert np.allclose(handles((31, 38)), (31, 38), atol=1)                    # handles just below the rim
+
+
 def test_whole_vessel_is_split_into_its_walls():
     outside, inside = round_wall(20.), round_wall(15.)[:, ::-1]                # the inside faces the axis
     outer, inner = split_surfaces(np.concatenate([outside, inside]))
