@@ -114,10 +114,22 @@ def test_reference_groups():
         assert np.allclose(np.log(at_size(group, REF["radius"], REF["radius"])).mean(0), group["mu"], atol=1e-4)
 
 
+def test_the_groups_are_told_apart_by_how_the_numbers_stand_to_one_another():
+    pattern = REF["classes"]["Predynastic"]["points"]
+    assert all(point[0] > point[1] and point[2] < point[3] for point in pattern)         # both halves, in every vessel
+    logs = [np.log(at_size(group, REF["radius"], REF["radius"])) for group in REF["classes"].values()]
+    within = sum((x - x.mean(0)).T @ (x - x.mean(0)) for x in logs) / sum(len(x) - 1 for x in logs)
+    assert np.allclose(within, REF["covariance"], atol=1e-4)
+    shares = affinity((250, 100, 30), (90, 200, 25))["affinity"]
+    assert max(shares, key=shares.get) == "Predynastic"
+    turned = affinity((100, 250, 30), (200, 90, 25))["affinity"]                          # the same numbers the other way round
+    assert max(turned, key=turned.get) != "Predynastic"
+
+
 def test_the_same_errors_mean_different_things_at_different_sizes():
     small = affinity((90, 60, 10), (70, 60, 8))["affinity"]                    # ordinary for hand work on a small jar
     large = affinity((90, 60, 80), (70, 60, 70))["affinity"]                   # too good for hand work on a large bowl
-    assert small["Machined"] < .2 and large["Machined"] > .8
+    assert max(small, key=small.get) == "Handmade" and small["Machined"] < .3 and large["Machined"] > .8
 
 
 def test_both_walls_are_drawn_in_one_box():

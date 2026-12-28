@@ -117,6 +117,7 @@ def sort_out(files):
 def main(arguments=None):
     from . import __version__
     from .analysis import analyze_vessel, HANDLE_MARGIN
+    from .classify import LABEL
     from .mesh import load_stl
     parser = argparse.ArgumentParser(prog="vesselmetrics", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scan", nargs="*", help="one or two STL files (see above)")
@@ -153,7 +154,7 @@ def main(arguments=None):
         print(f"{name + ' surface':16s}{wall.omega:12.1f}{wall.delta:15.1f}{wall.q:10.1f}")
     if vessel["axes"]:
         print(f"angle between the outer and inner axes: {vessel['axes']['angle']:.2f} degrees")
-    print("most like:", ", ".join(f"{name} {share:.0%}" for name, share in vessel["classification"]["both"]["affinity"].items()))
+    print("most like:", ", ".join(f"{LABEL[name]} {share:.0%}" for name, share in vessel["classification"]["both"]["affinity"].items()))
     for note in vessel["notes"]:
         print("note:", note)
 

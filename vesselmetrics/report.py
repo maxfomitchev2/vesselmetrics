@@ -9,7 +9,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.ticker import MaxNLocator
-from .classify import REF, at_size
+from .classify import LABEL, REF, at_size
 
 COLOR = {"exterior": "#1f66e5", "interior": "#df6a2e"}
 NAME = {"exterior": "Outer surface", "interior": "Inner surface"}
@@ -164,10 +164,10 @@ def class_map(ax, pie, title, fit, radii, pick, limit, xlabel, ylabel, point, cl
     wedges, _ = pie.pie(list(fit["affinity"].values()), colors=[CLASS_COLOR[name] for name in fit["affinity"]],
                         startangle=90, counterclock=False, wedgeprops=dict(linewidth=.5, edgecolor="white"))
     pie.set_anchor("N")
-    pie.legend(wedges, [f"{name} {share:.0%}" for name, share in fit["affinity"].items()], loc="upper center",
+    pie.legend(wedges, [LABEL[name].replace(" ", "\n") + f" {share:.0%}" for name, share in fit["affinity"].items()], loc="upper center",
                bbox_to_anchor=(.5, .08), fontsize=8, handlelength=.9, handletextpad=.5, borderaxespad=0)
     if fit["outside"]:
-        pie.text(.5, -.62, "Unlike all three groups:\nthe shares only rank\nthe nearest one.", transform=pie.transAxes,
+        pie.text(.5, -.86, "Unlike all three\ngroups: the shares\nonly rank the\nnearest one.", transform=pie.transAxes,
                  ha="center", va="top", fontsize=7.5, color=MUTED)
 
 

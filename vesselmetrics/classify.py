@@ -1,6 +1,12 @@
-"""Compare a vessel with the reference groups: machined, modern handmade, predynastic.
+"""Compare a vessel with the reference groups: Machined, Handmade, Predynastic pattern.
 
-The comparison is that of the paper (Eqs 4-7), with the size of the vessel allowed for. A lathe errs by about
+Machined and Handmade are pieces of known make. The Predynastic pattern is a way of making and not a date: the
+outside is better centred than round, and the inside is rounder than centred. It arose in that period and was
+carried into later ones. Its group holds the museum stone vessels that show both halves.
+
+The comparison follows the paper (Eqs 4-7) with two changes. The four numbers are judged together, by the
+covariance they share within the groups: the pattern lies in how they stand to one another, which is lost when
+each is judged alone. And the size of the vessel is allowed for. A lathe errs by about
 the same amount whatever the size of the piece. Hand work errs more on a larger piece: over the catalog its
 error grows as the radius to the power 0.65. Without this, a small hand-made vessel passes for a machined one.
 
@@ -9,6 +15,8 @@ classes.json holds, for each group,
            concentricity in micrometres, then the outer and the inner radius in mm
   slope    the power of the radius with which its errors grow
   mu, sigma   mean and standard deviation of the logarithm of the four numbers, on walls of 30 mm radius
+and, for all the groups together,
+  covariance   of the logarithms of the four numbers about the mean of their group
 The vessels are those of the catalog with both walls scanned, as measured by this program.
 """
 import json
@@ -17,6 +25,7 @@ import numpy as np
 
 with open(os.path.join(os.path.dirname(__file__), "classes.json")) as file:
     REF = json.load(file)
+LABEL = {"Machined": "Machined", "Handmade": "Handmade", "Predynastic": "Predynastic pattern"}      # the names shown
 
 
 def at_size(group, outer_radius, inner_radius):
@@ -31,7 +40,7 @@ def affinity(outer=None, inner=None):
     in micrometres and mm; either may be None.
 
     affinity   share of each group, from the probability density of the vessel's numbers in that group
-               (the four numbers are treated as independent, and the groups as equally likely beforehand)
+               (log-normal, with one covariance for all groups; the groups are equally likely beforehand)
     distance   how many standard deviations the vessel lies from the middle of each group (root mean square)
     outside    True when it lies more than 2 from every group: the shares then only rank the nearest middle
     """
@@ -46,11 +55,8 @@ def affinity(outer=None, inner=None):
     spread = {name: np.array(group["sigma"])[known] for name, group in REF["classes"].items()}
     distance = {name: float(np.sqrt((((log_x - middle[name]) / spread[name]) ** 2).mean())) for name in middle}
     outside = min(distance.values()) > 2.0
-    if outside:
-        # Far from every group the densities compare tails only, and the group with the widest spread would win
-        # however far off its middle lies. All groups are then given that spread, so that the nearest middle wins.
-        spread = dict.fromkeys(spread, np.max(list(spread.values()), axis=0))
-    log_density = {name: float(-(((log_x - middle[name]) / spread[name]) ** 2 / 2 + np.log(spread[name])).sum()) for name in middle}
+    inverse = np.linalg.inv(np.array(REF["covariance"])[np.ix_(known, known)])
+    log_density = {name: float(-(log_x - middle[name]) @ inverse @ (log_x - middle[name]) / 2) for name in middle}
     top = max(log_density.values())
     weight = {name: np.exp(value - top) for name, value in log_density.items()}
     total = sum(weight.values())
